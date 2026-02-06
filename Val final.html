@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine 💖</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Comic Sans MS', 'Poppins', cursive;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 80px;
+  padding: 0 20px;
+  font-size: clamp(36px, 6vw, 64px);
+  color: #ff2f92;
+  text-shadow: 4px 4px #ffd1e8;
+}
+
+.buttons {
+  position: relative;
+  margin-top: 50px;
+  height: 220px;
+}
+
+button {
+  font-size: clamp(20px, 5vw, 28px);
+  padding: 15px 40px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  margin: 15px;
+}
+
+#yesBtn {
+  background: #ff4d88;
+  color: white;
+}
+
+#noBtn {
+  background: #ffd1e8;
+  color: #ff2f92;
+  position: absolute;
+}
+
+/* Easter egg */
+.easter {
+  display: none;
+  margin-top: 20px;
+  font-size: 22px;
+  color: #ff2f92;
+}
+
+/* Pulse effect */
+.pulse {
+  animation: pulse 1.2s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Final message */
+.message {
+  display: none;
+  margin-top: 120px;
+  padding: 0 20px;
+  font-size: clamp(28px, 6vw, 48px);
+  color: #ff2f92;
+  text-shadow: 3px 3px #ffd1e8;
+}
+
+/* Cursor */
+.cursor {
+  display: inline-block;
+  margin-left: 6px;
+  animation: blink 1s infinite;
+}
+@keyframes blink {
+  0%, 50%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+
+/* Bounce */
+.bounce {
+  animation: bounce 0.8s ease forwards;
+}
+@keyframes bounce {
+  0% { transform: scale(0.95); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* Confetti hearts */
+.heart {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: red;
+  transform: rotate(45deg);
+  animation: fall 3s linear forwards;
+}
+.heart::before,
+.heart::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-radius: 50%;
+}
+.heart::before { top: -8px; left: 0; }
+.heart::after { left: -8px; top: 0; }
+
+@keyframes fall {
+  0% { transform: translateY(-30px) rotate(45deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(765deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1 id="question">Will You Be My Valentine?</h1>
+
+  <div class="buttons" id="buttonArea">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <div class="easter" id="easterMsg">
+    Okay okay 😤 you’re VERY persistent…
+  </div>
+
+  <div class="message" id="finalMessage">
+    <div id="line1"></div>
+    <div id="line2"></div>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="clickSound" src="https://assets.mixkit.co/sfx/preview/mixkit-bubble-pop-up-alert-notification-2357.mp3"></audio>
+<audio id="celebrateSound" src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"></audio>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const buttonArea = document.getElementById("buttonArea");
+const question = document.getElementById("question");
+const message = document.getElementById("finalMessage");
+const easterMsg = document.getElementById("easterMsg");
+const line1 = document.getElementById("line1");
+const line2 = document.getElementById("line2");
+const clickSound = document.getElementById("clickSound");
+const celebrateSound = document.getElementById("celebrateSound");
+
+let noCount = 0;
+let audioUnlocked = false;
+
+/* 🔓 UNLOCK AUDIO (CRITICAL FIX) */
+function unlockAudio() {
+  if (audioUnlocked) return;
+
+  clickSound.play().then(() => {
+    clickSound.pause();
+    clickSound.currentTime = 0;
+    audioUnlocked = true;
+  }).catch(() => {});
+}
+document.addEventListener("click", unlockAudio, { once: true });
+document.addEventListener("touchstart", unlockAudio, { once: true });
+
+/* INITIAL POSITION */
+window.addEventListener("load", () => {
+  noBtn.style.left = yesBtn.offsetLeft + "px";
+  noBtn.style.top = "90px";
+});
+
+/* MOVE NO BUTTON (SAFE) */
+function moveNoButton() {
+  clickSound.currentTime = 0;
+  clickSound.play();
+
+  noCount++;
+
+  if (noCount >= 10) {
+    noBtn.style.pointerEvents = "none";
+    easterMsg.style.display = "block";
+    yesBtn.classList.add("pulse");
+    return;
+  }
+
+  const areaW = buttonArea.clientWidth;
+  const areaH = buttonArea.clientHeight;
+  const btnW = noBtn.offsetWidth;
+  const btnH = noBtn.offsetHeight;
+
+  noBtn.style.left = Math.random() * (areaW - btnW) + "px";
+  noBtn.style.top = Math.random() * (areaH - btnH) + "px";
+}
+
+noBtn.addEventListener("click", moveNoButton);
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+
+/* TYPEWRITER */
+function typeText(el, text, speed, cb) {
+  let i = 0;
+  el.innerHTML = '<span class="cursor">|</span>';
+
+  const interval = setInterval(() => {
+    el.innerHTML = text.slice(0, i + 1) + '<span class="cursor">|</span>';
+    i++;
+    if (i === text.length) {
+      clearInterval(interval);
+      el.innerHTML = text;
+      el.classList.add("bounce");
+      if (cb) cb();
+    }
+  }, speed);
+}
+
+/* YES BUTTON */
+yesBtn.addEventListener("click", () => {
+  clickSound.play();
+  celebrateSound.play();
+
+  question.style.display = "none";
+  buttonArea.style.display = "none";
+  easterMsg.style.display = "none";
+  message.style.display = "block";
+
+  launchConfetti();
+
+  typeText(line1, "Happy Valentine's Day My Love!!❣️❣️💐💐", 70, () => {
+    setTimeout(() => {
+      typeText(line2, "You won a date with Golu🎉🎉💐💐", 70);
+    }, 400);
+  });
+});
+
+/* CONFETTI */
+function launchConfetti() {
+  for (let i = 0; i < 220; i++) {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.style.background = randomPink();
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.top = Math.random() * -200 + "px";
+    heart.style.animationDelay = Math.random() * 0.6 + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 4000);
+  }
+}
+
+function randomPink() {
+  const colors = ["#ff2f92", "#ff69b4", "#ff4d88", "#ffd1e8"];
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+</script>
+
+</body>
+</html>
